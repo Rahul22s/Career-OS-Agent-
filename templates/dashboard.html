@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — CareerOS{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h2>⚡ Command Center</h2>
+      <p class="page-subtitle">Your AI-powered career dashboard</p>
+    </div>
+    <div class="flex gap-4">
+      <a href="{{ url_for('profile') }}" class="btn btn-secondary">📤 Upload Resume</a>
+      <a href="{{ url_for('jobs') }}" class="btn btn-primary">➕ Add Job</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-grid" id="statsGrid">
+  <div class="stat-card accent-blue fade-in-up stagger-1">
+    <span class="stat-icon">💼</span>
+    <div class="stat-value count-up" id="statTotalJobs">0</div>
+    <div class="stat-label">Total Jobs Tracked</div>
+    <div class="stat-change positive" id="statJobsChange"></div>
+  </div>
+
+  <div class="stat-card accent-emerald fade-in-up stagger-2">
+    <span class="stat-icon">🎯</span>
+    <div class="stat-value count-up" id="statAvgMatch">0<span style="font-size:0.6em">%</span></div>
+    <div class="stat-label">Avg Match Score</div>
+    <div class="stat-change positive" id="statMatchChange"></div>
+  </div>
+
+  <div class="stat-card accent-purple fade-in-up stagger-3">
+    <span class="stat-icon">📄</span>
+    <div class="stat-value count-up" id="statResumes">0</div>
+    <div class="stat-label">Optimized Resumes</div>
+    <div class="stat-change positive" id="statResumesChange"></div>
+  </div>
+
+  <div class="stat-card accent-warning fade-in-up stagger-4">
+    <span class="stat-icon">🤖</span>
+    <div class="stat-value count-up" id="statAgents">4</div>
+    <div class="stat-label">Active Agents</div>
+    <div class="stat-change positive">All systems go</div>
+  </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid-2">
+
+  <!-- Recent Job Matches -->
+  <div class="glass-card no-hover fade-in-up" style="animation-delay:0.25s">
+    <div class="card-header">
+      <h3>📊 Recent Job Matches</h3>
+      <a href="{{ url_for('jobs') }}" class="card-action">View All →</a>
+    </div>
+
+    <div id="recentJobsLoading" class="loading-container" style="padding: var(--space-8);">
+      <div class="spinner"></div>
+      <div class="loading-text">Loading job matches…</div>
+    </div>
+
+    <div id="recentJobsEmpty" class="empty-state hidden">
+      <span class="empty-state-icon">💼</span>
+      <div class="empty-state-title">No jobs yet</div>
+      <p class="empty-state-text">Add your first job listing to see AI-powered match analysis.</p>
+      <a href="{{ url_for('jobs') }}" class="btn btn-primary btn-sm">➕ Add Job</a>
+    </div>
+
+    <div class="table-wrapper" id="recentJobsTable" style="display:none;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job Title</th>
+            <th>Company</th>
+            <th>Match</th>
+            <th>ATS</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recentJobsBody">
+          <!-- Filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Agent Activity Feed -->
+  <div class="glass-card no-hover fade-in-up" style="animation-delay:0.3s">
+    <div class="card-header">
+      <h3>🤖 Agent Activity</h3>
+      <span class="badge badge-success">Live</span>
+    </div>
+
+    <div id="activityFeed" class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot dot-success"></div>
+        <div class="timeline-content">
+          <strong>System initialized</strong> — All agents online and ready.
+        </div>
+        <div class="timeline-time">Just now</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot dot-purple"></div>
+        <div class="timeline-content">
+          <strong>Resume Parser</strong> — Awaiting resume upload.
+        </div>
+        <div class="timeline-time">Waiting</div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <strong>Job Matcher</strong> — Ready to analyze job descriptions.
+        </div>
+        <div class="timeline-time">Standby</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section mt-8 fade-in-up" style="animation-delay:0.35s">
+  <div class="section-header">
+    <h3>⚡ Quick Actions</h3>
+  </div>
+
+  <div class="quick-actions">
+    <a href="{{ url_for('profile') }}" class="quick-action-card">
+      <span class="action-icon">📤</span>
+      <span class="action-label">Upload Resume</span>
+      <span class="action-desc">Parse your resume with AI</span>
+    </a>
+
+    <a href="{{ url_for('jobs') }}" class="quick-action-card">
+      <span class="action-icon">💼</span>
+      <span class="action-label">Add Job Listing</span>
+      <span class="action-desc">Paste a job description to match</span>
+    </a>
+
+    <a href="{{ url_for('resume') }}" class="quick-action-card">
+      <span class="action-icon">✨</span>
+      <span class="action-label">Optimize Resume</span>
+      <span class="action-desc">Tailor your resume for ATS</span>
+    </a>
+
+    <div class="quick-action-card" style="cursor:default; opacity:0.5;">
+      <span class="action-icon">📧</span>
+      <span class="action-label">Cover Letter</span>
+      <span class="action-desc">Coming in Phase 2</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

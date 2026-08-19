@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Resume Optimizer — CareerOS{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h2>✨ Resume Optimizer</h2>
+      <p class="page-subtitle">AI-powered resume tailoring for maximum ATS compatibility</p>
+    </div>
+    <div class="flex gap-4">
+      <button class="btn btn-secondary hidden" id="btnDownload">📥 Download Optimized</button>
+      <button class="btn btn-primary" id="btnGenerate">🚀 Generate Optimized Resume</button>
+    </div>
+  </div>
+</div>
+
+<!-- Job Selector -->
+<div class="glass-card no-hover mb-6 fade-in-up">
+  <div class="card-header">
+    <h3>🎯 Target Job</h3>
+  </div>
+  <div class="form-group" style="margin-bottom:0;">
+    <label class="form-label">Select job to optimize for</label>
+    <select class="form-select" id="jobSelector">
+      <option value="">— Choose a job —</option>
+      <!-- Populated by JS -->
+    </select>
+    <p class="form-hint">Your resume will be tailored to match the selected job's requirements and keywords.</p>
+  </div>
+</div>
+
+<!-- ATS Score Comparison -->
+<div id="atsComparison" class="glass-card no-hover mb-6 fade-in-up hidden" style="animation-delay:0.1s">
+  <div class="card-header">
+    <h3>📊 ATS Score Comparison</h3>
+  </div>
+  <div class="ats-comparison">
+    <div class="ats-score-block">
+      <div class="score-label">Before</div>
+      <div class="score-number" id="atsBefore" style="color:var(--accent-danger);">—</div>
+      <div class="progress-bar-wrapper mt-2 progress-bar-lg">
+        <div class="progress-bar-fill score-low" id="atsBeforeBar" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="ats-arrow">→</div>
+
+    <div class="ats-score-block">
+      <div class="score-label">After</div>
+      <div class="score-number" id="atsAfter" style="color:var(--accent-emerald);">—</div>
+      <div class="progress-bar-wrapper mt-2 progress-bar-lg">
+        <div class="progress-bar-fill score-high" id="atsAfterBar" style="width:0%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Improvement Badge -->
+  <div style="text-align:center; margin-top:var(--space-4);">
+    <span class="badge badge-success" id="atsImprovement" style="font-size:var(--font-sm); padding:var(--space-2) var(--space-4);">
+      +0% improvement
+    </span>
+  </div>
+</div>
+
+<!-- Keywords Added Section -->
+<div id="keywordsSection" class="glass-card no-hover mb-6 fade-in-up hidden" style="animation-delay:0.15s">
+  <div class="card-header">
+    <h3>🏷️ Keywords Added</h3>
+    <span class="badge badge-primary" id="keywordsCount">0 keywords</span>
+  </div>
+  <div class="skill-tags" id="keywordsList">
+    <!-- Filled by JS -->
+  </div>
+</div>
+
+<!-- Resume Panels -->
+<div class="optimizer-panels fade-in-up" style="animation-delay:0.2s">
+
+  <!-- Original Resume Panel -->
+  <div class="optimizer-panel panel-original">
+    <div class="optimizer-panel-header">
+      <h3>📄 Original Resume</h3>
+      <span class="badge badge-neutral">Source</span>
+    </div>
+    <div class="optimizer-panel-body" id="originalResumeContent">
+      <div class="empty-state" style="padding:var(--space-8) 0;">
+        <span class="empty-state-icon">📄</span>
+        <div class="empty-state-title">No resume loaded</div>
+        <p class="empty-state-text">Upload your resume on the <a href="{{ url_for('profile') }}">Profile</a> page first.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optimized Resume Panel -->
+  <div class="optimizer-panel panel-optimized">
+    <div class="optimizer-panel-header">
+      <h3>✨ Optimized Resume</h3>
+      <span class="badge badge-success" id="optimizedBadge" style="display:none;">AI Enhanced</span>
+    </div>
+    <div class="optimizer-panel-body" id="optimizedResumeContent">
+      <div class="empty-state" style="padding:var(--space-8) 0;">
+        <span class="empty-state-icon">✨</span>
+        <div class="empty-state-title">Not yet generated</div>
+        <p class="empty-state-text">Select a target job and click "Generate Optimized Resume" to create an ATS-optimized version.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Generation Loading Overlay -->
+<div class="modal-backdrop" id="generatingOverlay">
+  <div class="modal" style="max-width:400px; text-align:center;">
+    <div class="modal-body" style="padding:var(--space-10);">
+      <div class="spinner spinner-lg" style="margin:0 auto var(--space-6);"></div>
+      <h3 style="margin-bottom:var(--space-2);">Optimizing Resume…</h3>
+      <p class="text-sm text-muted">Our AI agents are analyzing the job description, identifying keywords, and tailoring your resume for maximum ATS compatibility.</p>
+      <div class="progress-bar-wrapper mt-6">
+        <div class="progress-bar-fill score-high" id="generateProgressBar" style="width:0%; transition: width 3s ease;"></div>
+      </div>
+      <p class="text-xs text-muted mt-2" id="generateStatus">Initializing agents…</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/jobs.js') }}"></script>
+{% endblock %}

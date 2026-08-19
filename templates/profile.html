@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Profile — CareerOS{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h2>👤 Your Profile</h2>
+      <p class="page-subtitle">Upload your resume and manage your professional profile</p>
+    </div>
+    <div class="flex gap-4">
+      <button class="btn btn-secondary" id="btnReparse" style="display:none;">🔄 Re-parse Resume</button>
+      <button class="btn btn-primary" id="btnEditToggle" style="display:none;">✏️ Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- Two Column Layout -->
+<div class="two-col">
+
+  <!-- Left Column: Resume Upload -->
+  <div class="two-col-left">
+    <div class="glass-card no-hover fade-in-up">
+      <div class="card-header">
+        <h3>📤 Resume Upload</h3>
+      </div>
+
+      <div class="dropzone" id="resumeDropzone">
+        <input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx,.txt">
+        <span class="dropzone-icon">📎</span>
+        <p class="dropzone-text">
+          <strong>Click to browse</strong> or drag & drop your resume
+        </p>
+        <p class="dropzone-hint">Supports PDF, DOC, DOCX, TXT (Max 10MB)</p>
+      </div>
+
+      <!-- Upload Progress -->
+      <div id="uploadProgress" class="mt-4 hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold" id="uploadFileName">resume.pdf</span>
+          <span class="text-xs text-muted" id="uploadPercent">0%</span>
+        </div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar-fill score-high" id="uploadProgressBar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Upload Success -->
+      <div id="uploadSuccess" class="mt-4 hidden" style="text-align:center;">
+        <span style="font-size:2rem;">✅</span>
+        <p class="text-sm font-semibold mt-2">Resume uploaded & parsed successfully!</p>
+        <p class="text-xs text-muted mt-2" id="uploadedFileInfo"></p>
+      </div>
+    </div>
+
+    <!-- Resume File Info Card -->
+    <div class="glass-card no-hover mt-6 fade-in-up hidden" id="resumeInfoCard" style="animation-delay:0.1s">
+      <div class="card-header">
+        <h3>📁 Resume File</h3>
+      </div>
+      <div class="profile-field">
+        <span class="profile-field-label">Filename</span>
+        <span class="profile-field-value" id="resumeFileName">—</span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-field-label">Uploaded</span>
+        <span class="profile-field-value" id="resumeUploadDate">—</span>
+      </div>
+      <div class="profile-field">
+        <span class="profile-field-label">Status</span>
+        <span class="badge badge-success" id="resumeStatus">Parsed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Parsed Profile -->
+  <div class="two-col-right">
+
+    <!-- Loading State -->
+    <div id="profileLoading" class="glass-card no-hover fade-in-up" style="animation-delay:0.1s">
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading profile…</div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="profileEmpty" class="glass-card no-hover hidden fade-in-up" style="animation-delay:0.1s">
+      <div class="empty-state">
+        <span class="empty-state-icon">👤</span>
+        <div class="empty-state-title">No profile yet</div>
+        <p class="empty-state-text">Upload your resume to automatically extract and build your professional profile.</p>
+      </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div id="profileContent" class="hidden">
+
+      <!-- Contact Info -->
+      <div class="glass-card no-hover fade-in-up profile-section" style="animation-delay:0.1s">
+        <h3>📇 Contact Information</h3>
+        <div id="contactFields">
+          <div class="profile-field">
+            <span class="profile-field-label">Name</span>
+            <span class="profile-field-value" id="profileName">—</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field-label">Email</span>
+            <span class="profile-field-value" id="profileEmail">—</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field-label">Phone</span>
+            <span class="profile-field-value" id="profilePhone">—</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field-label">Location</span>
+            <span class="profile-field-value" id="profileLocation">—</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field-label">LinkedIn</span>
+            <span class="profile-field-value" id="profileLinkedin">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills -->
+      <div class="glass-card no-hover fade-in-up profile-section mt-6" style="animation-delay:0.15s">
+        <h3>🛠️ Skills</h3>
+        <div class="skill-tags" id="profileSkills">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Experience -->
+      <div class="glass-card no-hover fade-in-up profile-section mt-6" style="animation-delay:0.2s">
+        <h3>💼 Experience</h3>
+        <div id="profileExperience">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="glass-card no-hover fade-in-up profile-section mt-6" style="animation-delay:0.25s">
+        <h3>🎓 Education</h3>
+        <div id="profileEducation">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Projects -->
+      <div class="glass-card no-hover fade-in-up profile-section mt-6" style="animation-delay:0.3s">
+        <h3>🚀 Projects</h3>
+        <div id="profileProjects">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Edit Mode Form (Hidden by default) -->
+<div class="modal-backdrop" id="editProfileModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>✏️ Edit Profile</h3>
+      <button class="modal-close" id="editModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="editProfileForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" name="name" id="editName" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" name="email" id="editEmail" placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" name="phone" id="editPhone" placeholder="+1 234 567 8900">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input class="form-input" type="text" name="location" id="editLocation" placeholder="San Francisco, CA">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn URL</label>
+          <input class="form-input" type="url" name="linkedin" id="editLinkedin" placeholder="https://linkedin.com/in/johndoe">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills (comma-separated)</label>
+          <textarea class="form-textarea" name="skills" id="editSkills" rows="3" placeholder="Python, JavaScript, React, Machine Learning..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="editCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="editSaveBtn">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

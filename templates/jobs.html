@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Job Matches — CareerOS{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h2>💼 Job Matches</h2>
+      <p class="page-subtitle">Track, analyze, and optimize for your target positions</p>
+    </div>
+    <button class="btn btn-primary" id="btnAddJob">➕ Add Job</button>
+  </div>
+</div>
+
+<!-- Filter / Sort Bar -->
+<div class="filter-bar">
+  <select class="form-select" id="filterSort">
+    <option value="match_desc">Sort: Match Score ↓</option>
+    <option value="match_asc">Sort: Match Score ↑</option>
+    <option value="date_desc">Sort: Newest First</option>
+    <option value="date_asc">Sort: Oldest First</option>
+    <option value="ats_desc">Sort: ATS Score ↓</option>
+  </select>
+
+  <select class="form-select" id="filterStatus">
+    <option value="all">Status: All</option>
+    <option value="new">New</option>
+    <option value="saved">Saved</option>
+    <option value="applied">Applied</option>
+    <option value="interview">Interview</option>
+    <option value="rejected">Rejected</option>
+  </select>
+
+  <input class="form-input" type="text" id="filterSearch" placeholder="🔍 Search jobs..." style="min-width:220px;">
+
+  <span class="text-sm text-muted" id="jobCountLabel">0 jobs</span>
+</div>
+
+<!-- Loading State -->
+<div id="jobsLoading" class="loading-container">
+  <div class="spinner spinner-lg"></div>
+  <div class="loading-text">Loading job matches…</div>
+</div>
+
+<!-- Empty State -->
+<div id="jobsEmpty" class="glass-card no-hover hidden">
+  <div class="empty-state">
+    <span class="empty-state-icon">💼</span>
+    <div class="empty-state-title">No jobs added yet</div>
+    <p class="empty-state-text">Paste a job description to get AI-powered match analysis, ATS scoring, and resume optimization.</p>
+    <button class="btn btn-primary" onclick="document.getElementById('btnAddJob').click()">➕ Add Your First Job</button>
+  </div>
+</div>
+
+<!-- Jobs Grid -->
+<div class="jobs-grid" id="jobsGrid" style="display:none;">
+  <!-- Filled by JS -->
+</div>
+
+<!-- ===== Add Job Modal ===== -->
+<div class="modal-backdrop" id="addJobModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>➕ Add New Job</h3>
+      <button class="modal-close" data-modal-close="addJobModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="addJobForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Job Title *</label>
+            <input class="form-input" type="text" name="title" id="jobTitle" placeholder="Senior Software Engineer" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company *</label>
+            <input class="form-input" type="text" name="company" id="jobCompany" placeholder="Google" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input class="form-input" type="text" name="location" id="jobLocation" placeholder="San Francisco, CA (Remote)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Description *</label>
+          <textarea class="form-textarea" name="description" id="jobDescription" rows="10" placeholder="Paste the full job description here..." required style="min-height:200px;"></textarea>
+          <p class="form-hint">Paste the complete job description for the most accurate match analysis.</p>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="addJobModal">Cancel</button>
+      <button class="btn btn-primary" id="btnSubmitJob">🚀 Analyze & Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Job Detail Modal ===== -->
+<div class="modal-backdrop" id="jobDetailModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="detailJobTitle">Job Details</h3>
+      <button class="modal-close" data-modal-close="jobDetailModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Score Overview -->
+      <div class="grid-2 mb-6">
+        <div class="glass-card no-hover" style="text-align:center;">
+          <div class="text-xs text-muted mb-2" style="text-transform:uppercase; letter-spacing:1px;">Match Score</div>
+          <div id="detailMatchScore" class="stat-value" style="font-size:2.5rem;">—</div>
+        </div>
+        <div class="glass-card no-hover" style="text-align:center;">
+          <div class="text-xs text-muted mb-2" style="text-transform:uppercase; letter-spacing:1px;">ATS Score</div>
+          <div id="detailATSScore" class="stat-value" style="font-size:2.5rem;">—</div>
+        </div>
+      </div>
+
+      <!-- Company & Location -->
+      <div class="mb-4">
+        <p class="text-sm"><strong>Company:</strong> <span id="detailCompany">—</span></p>
+        <p class="text-sm"><strong>Location:</strong> <span id="detailLocation">—</span></p>
+        <p class="text-sm"><strong>Status:</strong> <span id="detailStatus">—</span></p>
+      </div>
+
+      <!-- Missing Skills -->
+      <div class="mb-6">
+        <h4 class="text-sm font-semibold mb-2" style="text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Missing Skills</h4>
+        <div class="skill-tags" id="detailMissingSkills">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+      <!-- Full Description -->
+      <div>
+        <h4 class="text-sm font-semibold mb-2" style="text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">Job Description</h4>
+        <div id="detailDescription" class="text-sm" style="color:var(--text-secondary); line-height:1.8; white-space:pre-wrap; max-height:300px; overflow-y:auto;">
+          —
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="jobDetailModal">Close</button>
+      <button class="btn btn-primary" id="detailOptimizeBtn">✨ Optimize Resume</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/jobs.js') }}"></script>
+{% endblock %}

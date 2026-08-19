@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CareerOS — Your AI-powered career operating system">
+  <meta name="theme-color" content="#0a0a1a">
+  <title>{% block title %}CareerOS{% endblock %}</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ===== Mobile Sidebar Toggle ===== -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ===== Sidebar ===== -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Brand -->
+      <div class="sidebar-brand">
+        <h1>⚡ CareerOS</h1>
+        <div class="brand-subtitle">AI Career Assistant</div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main Menu</div>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-item" data-path="/">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('profile') }}" class="nav-item" data-path="/profile">
+          <span class="nav-icon">👤</span>
+          <span class="nav-label">Profile</span>
+        </a>
+
+        <a href="{{ url_for('jobs') }}" class="nav-item" data-path="/jobs">
+          <span class="nav-icon">💼</span>
+          <span class="nav-label">Job Matches</span>
+          <span class="nav-badge" id="navJobCount" style="display:none;">0</span>
+        </a>
+
+        <a href="{{ url_for('resume') }}" class="nav-item" data-path="/resume">
+          <span class="nav-icon">📄</span>
+          <span class="nav-label">Resume Optimizer</span>
+        </a>
+      </nav>
+
+      <!-- Agent Status -->
+      <div class="sidebar-agents">
+        <h3>🤖 Agent Status</h3>
+
+        <div class="agent-item">
+          <div class="agent-dot active" id="agentDotParser"></div>
+          <span class="agent-name">Resume Parser</span>
+          <span class="agent-status-text" id="agentStatusParser">Ready</span>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-dot active" id="agentDotMatcher"></div>
+          <span class="agent-name">Job Matcher</span>
+          <span class="agent-status-text" id="agentStatusMatcher">Ready</span>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-dot active" id="agentDotOptimizer"></div>
+          <span class="agent-name">Resume Optimizer</span>
+          <span class="agent-status-text" id="agentStatusOptimizer">Ready</span>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-dot idle" id="agentDotATS"></div>
+          <span class="agent-name">ATS Scorer</span>
+          <span class="agent-status-text" id="agentStatusATS">Idle</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== Main Content ===== -->
+    <main class="main-content">
+      {% block content %}{% endblock %}
+
+      <!-- Footer -->
+      <footer class="main-footer">
+        <span>Powered by AI</span> · CareerOS v1.0 · Built for ambitious professionals
+      </footer>
+    </main>
+  </div>
+
+  <!-- ===== Toast Container ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== Scripts ===== -->
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
