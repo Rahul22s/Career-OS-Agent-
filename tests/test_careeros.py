@@ -147,6 +147,39 @@ class CareerOSIntegrationTests(unittest.TestCase):
         data = resp.get_json()
         self.assertIsInstance(data["jobs"], list)
 
+    def test_22a_import_discovered_jobs_normalizes_and_deduplicates_urls(self):
+        payload = {
+            "source": "job-agent",
+            "jobs": [
+                {
+                    "title": "AI Engineer",
+                    "company": "Example Labs",
+                    "location": "Remote",
+                    "url": "https://example.com/jobs/ai-engineer",
+                    "description": "Python, NLP, and LLM engineering role.",
+                    "platform": "Wellfound",
+                },
+                {
+                    "title": "AI Engineer duplicate",
+                    "company": "Example Labs",
+                    "url": "https://example.com/jobs/ai-engineer",
+                    "description": "Duplicate discovery record.",
+                },
+            ],
+        }
+        resp = self.client.post("/api/jobs/import", json=payload)
+        self.assertEqual(resp.status_code, 201)
+        data = resp.get_json()
+        self.assertEqual(data["source"], "job-agent")
+        self.assertEqual(data["imported"], 1)
+        self.assertEqual(data["duplicates"], 1)
+        self.assertEqual(data["jobs"][0]["status"], "new")
+        self.assertEqual(data["jobs"][0]["job_type"], "Wellfound")
+
+    def test_22b_import_discovered_jobs_rejects_empty_payload(self):
+        resp = self.client.post("/api/jobs/import", json={"source": "job-agent", "jobs": []})
+        self.assertEqual(resp.status_code, 400)
+
     def test_23_job_match_detail(self):
         if not getattr(self, "JOB_ID", None):
             self.skipTest("No job created yet")
@@ -244,6 +277,24 @@ class CareerOSIntegrationTests(unittest.TestCase):
             content_type="multipart/form-data",
         )
         self.assertEqual(resp.status_code, 400)
+
+
+class LLMProviderFactoryTests(unittest.TestCase):
+    """Provider selection must not make a network call during configuration."""
+
+    def test_gemini_provider_can_be_selected_with_an_api_key(self):
+        from services.llm_service import GeminiService, create_llm_service
+
+        service = create_llm_service(provider="gemini", model="gemini-test", api_key="test-key")
+
+        self.assertIsInstance(service, GeminiService)
+        self.assertEqual(service.model, "gemini-test")
+
+    def test_cloud_provider_requires_an_api_key(self):
+        from services.llm_service import create_llm_service
+
+        with self.assertRaisesRegex(ValueError, "API key"):
+            create_llm_service(provider="claude", model="claude-test", api_key="")
 
 
 if __name__ == "__main__":

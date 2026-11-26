@@ -343,6 +343,15 @@ def add_job(data: Dict[str, Any]) -> int:
     return cur.lastrowid
 
 
+def get_job_by_url(url: str) -> Optional[Dict[str, Any]]:
+    """Return a tracked job for an external listing URL, if one exists."""
+    if not url:
+        return None
+    conn = get_db()
+    row = conn.execute("SELECT * FROM jobs WHERE url=? LIMIT 1", (url,)).fetchone()
+    return _row_to_dict(row) if row else None
+
+
 def update_job(job_id: int, data: Dict[str, Any]) -> None:
     """Update selected fields on a job row."""
     conn = get_db()

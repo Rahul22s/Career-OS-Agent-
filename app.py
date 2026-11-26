@@ -30,14 +30,15 @@ from agents.job_matcher_agent import JobMatcherAgent
 from agents.profile_agent import ProfileAgent
 from agents.resume_optimizer_agent import ResumeOptimizerAgent
 from services.embedding_service import EmbeddingService
-from services.ollama_service import OllamaService
+from services.job_import_service import JobImportService
+from services.llm_service import create_llm_service
 
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Shared service / agent singletons (initialised in create_app)
 # ---------------------------------------------------------------------------
-_ollama: OllamaService | None = None
+_ollama: Any = None
 _embedder: EmbeddingService | None = None
 _profile_agent: ProfileAgent | None = None
 _matcher_agent: JobMatcherAgent | None = None
@@ -48,7 +49,7 @@ def _init_services() -> None:
     """Lazily initialise singletons."""
     global _ollama, _embedder, _profile_agent, _matcher_agent, _optimizer_agent
     if _ollama is None:
-        _ollama = OllamaService()
+        _ollama = create_llm_service()
     if _embedder is None:
         _embedder = EmbeddingService()
     if _profile_agent is None:
@@ -215,6 +216,48 @@ def _register_api_routes(app: Flask) -> None:
         jobs = db.get_all_jobs()
         return jsonify({"jobs": [_serialise(j) for j in jobs]}), 200
 
+    @app.route("/api/jobs/import", methods=["POST"])
+    def api_import_discovered_jobs():
+        """Import discovery records emitted by a connected job-search agent.
+
+        Importing never submits applications.  Records are deduplicated by
+        external URL and remain in the normal ``new`` review state.
+        """
+        data = request.get_json(silent=True) or {}
+        source = str(data.get("source") or "external-agent").strip()
+        records = data.get("jobs")
+        if not isinstance(records, list) or not records:
+            return jsonify({"error": "A non-empty jobs list is required"}), 400
+
+        imported, duplicates, jobs = 0, 0, []
+        seen_urls: set[str] = set()
+        try:
+            for record in records:
+                if not isinstance(record, dict):
+                    return jsonify({"error": "Each job must be an object"}), 400
+                job_data = JobImportService.normalize(record, source)
+                url = job_data.get("url")
+                if url and (url in seen_urls or db.get_job_by_url(url)):
+                    duplicates += 1
+                    continue
+                if url:
+                    seen_urls.add(url)
+                job_id = db.add_job(job_data)
+                jobs.append(_serialise(db.get_job(job_id)))
+                imported += 1
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except Exception as exc:
+            logger.error("Job import failed: %s", exc)
+            return jsonify({"error": "Unable to import jobs"}), 500
+
+        return jsonify({
+            "source": source,
+            "imported": imported,
+            "duplicates": duplicates,
+            "jobs": jobs,
+        }), 201
+
     @app.route("/api/jobs/<int:job_id>/match", methods=["GET"])
     def api_job_match(job_id: int):
         """Return detailed match analysis for a specific job."""
@@ -301,17 +344,22 @@ def _register_api_routes(app: Flask) -> None:
     @app.route("/api/agents/status", methods=["GET"])
     def api_agents_status():
         """Return status information for all agents."""
-        ollama_up = _ollama.is_available() if _ollama else False
+        llm_up = _ollama.is_available() if _ollama else False
         status = {
+            "llm": {
+                "provider": config.LLM_PROVIDER,
+                "available": llm_up,
+                "model": getattr(_ollama, "model", None),
+            },
             "ollama": {
-                "available": ollama_up,
+                "available": llm_up if config.LLM_PROVIDER == "ollama" else False,
                 "model": config.OLLAMA_MODEL,
                 "url": config.OLLAMA_BASE_URL,
             },
             "agents": {
                 "ProfileAgent": {"status": "ready"},
                 "JobMatcherAgent": {"status": "ready"},
-                "ResumeOptimizerAgent": {"status": "ready" if ollama_up else "degraded"},
+                "ResumeOptimizerAgent": {"status": "ready" if llm_up else "degraded"},
             },
             "embedding_model": config.EMBEDDING_MODEL_NAME,
         }

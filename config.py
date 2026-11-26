@@ -37,10 +37,15 @@ ALLOWED_EXTENSIONS = {"pdf"}
 # ---------------------------------------------------------------------------
 # Ollama LLM
 # ---------------------------------------------------------------------------
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama").lower()
 OLLAMA_BASE_URL = "http://localhost:11434"
 OLLAMA_MODEL = "qwen2.5:3b"
 OLLAMA_TIMEOUT = 180  # seconds (qwen2.5:3b needs 60-90s on CPU)
 OLLAMA_MAX_RETRIES = 1  # only 1 retry to avoid long waits
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5")
 
 # ---------------------------------------------------------------------------
 # Embedding model (sentence-transformers)
